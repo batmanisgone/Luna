@@ -22,7 +22,7 @@ async function read(url,{signal}={}){
 function parseSearchPage(markdown){
  const results=[],seen=new Set();
  const re=/\[([^\]]{3,180})\]\((https?:\/\/[^)\s]+)\)/g;let m;
- while((m=re.exec(markdown))&&results.length<6){
+ while((m=re.exec(markdown))&&results.length<8){
   let url=m[2].replace(/&amp;/g,"&");let u;try{u=new URL(url)}catch(_){continue}
   if(/(^|\.)((duckduckgo|google|bing|r\.jina)\.com|html\.duckduckgo\.com)$/.test(u.hostname))continue;
   if(seen.has(u.href))continue;seen.add(u.href);
@@ -55,7 +55,7 @@ async function search(query,{signal}={}){
   }catch(e){if(signal?.aborted)throw e}
  }
  // Read the first two public results so LUNA can reason from page content, not just titles.
- const pages=await Promise.all(sources.slice(0,2).map(async item=>{try{return await read(item.url,{signal})}catch(_){return null}}));
+ const pages=await Promise.all(sources.slice(0,3).map(async item=>{try{return await read(item.url,{signal})}catch(_){return null}}));
  const blocks=[];
  sources.forEach((item,i)=>blocks.push("Source "+(i+1)+": "+item.title+"\nURL: "+item.url+"\nSnippet: "+(item.snippet||"")));
  pages.filter(Boolean).forEach((page,i)=>blocks.push("Readable page "+(i+1)+": "+page.url+"\n"+page.content.slice(0,6500)));
