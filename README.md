@@ -14,7 +14,7 @@ Open the GitHub Pages URL in a current WebGPU-capable browser (Chrome or Edge re
 
 These are model runtime estimates, not guarantees. Actual memory use and speed vary by browser, GPU, drivers and available memory. A device without WebGPU cannot run local inference in this version.
 
-## Privacy and limits
+## Programming-language support\n\nLUNA can generate, explain, review and debug code across major language families, including HTML/CSS/JavaScript/TypeScript, Python, Java/Kotlin, C/C++, C#, Go, Rust, PHP, Ruby, Swift, Dart, Scala, Lua/Luau (Roblox), GDScript (Godot), SQL, R, Julia, Bash/PowerShell, GraphQL, and common configuration/build formats such as YAML, TOML, Dockerfiles, Terraform/HCL, Make and CMake. The workspace stores source files as text and can import/export project folders.\n\n**Execution is separate from language understanding:** the built-in live preview runs HTML/CSS/JavaScript, and the developer console executes JavaScript only. Other languages can be edited and sent to LUNA for help, but require a matching compiler/runtime to run. This static GitHub Pages version does not bundle every compiler, package manager, database, game engine or server runtime.\n\n## Privacy and limits
 
 - Chat history, workspace files and learned notes remain in browser storage.
 - Chat prompts are sent to the local WebLLM engine, not to an LUNA inference API.
