@@ -28,10 +28,10 @@ async function performChat({messages,knowledge,signal,onToken}){
  if(!engine)throw new Error("Load a local AI model first using the Load local AI button at the top of LUNA. The model downloads only after you choose to load it.");
  const context=String(knowledge||"").slice(0,4500),recent=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").slice(-12);
  const latestUser=[...recent].reverse().find(m=>m.role==="user")?.content||"";
- const intro=latestUser.match(/^\\s*(?:hi[, ]+)?(?:my name is|i am|i\\x27m|call me)\\s+([a-z][a-z .\\x27-]{0,35})[.!?\\s]*$/i);
+ const intro=latestUser.match(/^\s*(?:hi[, ]+)?(?:my name is|i am|i['’]m|call me)\s+([a-z][a-z .'-]{0,35})[.!?\s]*$/i);
  const userName=intro?intro[1].trim().replace(/[.!?]+$/,""):"";
- const conversationNote=userName?"\\n\\nUSER CONTEXT: The user has just introduced themself as "+userName+". This name belongs to the user, not LUNA. Acknowledge naturally and address the user by that name only when it feels appropriate.":"";
- const msgs=[{role:"system",content:SYSTEM+conversationNote+(context?"\\n\\nRelevant user-provided workspace and learning context:\\n"+context:"")}];
+ const conversationNote=userName?"\n\nUSER CONTEXT: The user has just introduced themself as "+userName+". This name belongs to the user, not LUNA. Acknowledge naturally and address the user by that name only when it feels appropriate.":"";
+ const msgs=[{role:"system",content:SYSTEM+conversationNote+(context?"\n\nRelevant user-provided workspace and learning context:\n"+context:"")}];
  let remaining=14000,selected=[];
  for(let i=recent.length-1;i>=0;i--){const m=recent[i],limit=i===recent.length-1?6500:2200,content=m.content.slice(-Math.min(limit,remaining));if(!content)continue;selected.unshift({role:m.role,content});remaining-=content.length;if(remaining<=0)break}
  msgs.push(...selected);
