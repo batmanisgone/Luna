@@ -23,10 +23,10 @@ async function load(){
  }catch(e){engine=null;status("Model not loaded");throw e}
  finally{loading=false;if(button)button.disabled=false}
 }
-async function chat({messages,knowledge,signal}){
+async function chat({messages,knowledge,signal,onToken}){
  if(signal?.aborted)throw new DOMException("Request cancelled","AbortError");
  if(!engine)throw new Error("Load a local AI model first using the Load local AI button at the top of LUNA. The model downloads only after you choose to load it.");
- const context=String(knowledge||"").slice(0,4500),msgs=[{role:"system",content:SYSTEM+(context?"\\n\\nRelevant user-provided workspace and learning context:\\n"+context:"")}];
+ const context=String(knowledge||"").slice(0,4500),msgs=[{role:"system",content:SYSTEM+(context?"\n\nRelevant user-provided workspace and learning context:\n"+context:"")}];
  const recent=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").slice(-12);
  let remaining=14000,selected=[];
  for(let i=recent.length-1;i>=0;i--){const m=recent[i],limit=i===recent.length-1?6500:2200,content=m.content.slice(-Math.min(limit,remaining));if(!content)continue;selected.unshift({role:m.role,content});remaining-=content.length;if(remaining<=0)break}
