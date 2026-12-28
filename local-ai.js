@@ -76,6 +76,27 @@ CONVERSATION:
  finally{signal?.removeEventListener("abort",interrupt)}
 }
 
+async function decideWebSearch({messages}={}){
+ if(!engine)return {search:false,query:""};
+ const recent=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").slice(-6);
+ const latest=[...recent].reverse().find(m=>m.role==="user")?.content||"";
+ if(!latest.trim())return {search:false,query:""};
+ const hard=/\b(latest|current|today|tonight|this week|recent|news|weather|price|stock|exchange rate|who won|score|schedule|release notes|changelog|documentation|official docs|search|google|bing|browse|look up|research|verify|fact.?check|source|citation)\b/i;
+ if(hard.test(latest))return {search:true,query:latest.slice(0,260)};
+ const history=recent.map(m=>(m.role==="user"?"User: ":"LUNA: ")+m.content.slice(-420)).join("\n");
+ const prompt="You are LUNA's internal web-search decision tool. Decide whether answering the latest user message needs current, externally verifiable, niche, uncertain, or version-specific information. Search for factual questions about named people, companies, products, events, unfamiliar claims, current technical APIs/libraries, and debugging errors that may depend on current versions. Do NOT search for greetings, opinions, creative writing, simple explanations of stable common knowledge, or tasks fully answerable from supplied conversation/project context. If search is useful, output exactly SEARCH: followed by a concise search query. Otherwise output exactly NO_SEARCH. Do not answer the user.\n\nConversation:\n"+history+"\n\nLatest user message: "+latest;
+ try{
+  if(typeof engine.resetChat==="function")await engine.resetChat();
+  const result=await engine.chat.completions.create({messages:[{role:"user",content:prompt}],temperature:0.1,top_p:0.8,max_tokens:90,stream:false});
+  const decision=String(result?.choices?.[0]?.message?.content||"").trim();
+  const match=decision.match(/^SEARCH\s*:\s*(.+)$/i);
+  if(match)return {search:true,query:match[1].trim().slice(0,260)||latest.slice(0,260)};
+  return {search:false,query:""};
+ }catch(_){
+  const fallback=/\b(api|sdk|package|npm|pypi|library|framework|version|stack trace|error message|deprecation|install|configuration|endpoint|who is|what happened|is it true)\b/i;
+  return {search:fallback.test(latest),query:latest.slice(0,260)};
+ }finally{try{if(typeof engine.resetChat==="function")await engine.resetChat()}catch(_){}}
+}
 async function chat(options){
  const task=generationQueue.then(()=>performChat(options),()=>performChat(options));
  generationQueue=task.catch(()=>{});
@@ -84,5 +105,5 @@ async function chat(options){
 
 function init(){const button=document.getElementById("lunaLoadModel");if(button)button.addEventListener("click",async()=>{try{await load()}catch(e){status("Could not load model");alert("LUNA local AI: "+(e?.message||String(e)))}});status("AI not loaded · choose a model")}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
-window.lunaLocalAI={load,chat,status,async resetChat(){if(engine&&typeof engine.resetChat==="function")await engine.resetChat()},onStatus(fn){listeners.push(fn)},get ready(){return !!engine},get progress(){return progressText}};
+window.lunaLocalAI={load,chat,decideWebSearch,status,async resetChat(){if(engine&&typeof engine.resetChat==="function")await engine.resetChat()},onStatus(fn){listeners.push(fn)},get ready(){return !!engine},get progress(){return progressText}};
 })();
