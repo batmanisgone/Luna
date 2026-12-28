@@ -30,6 +30,7 @@ async function performChat({messages,knowledge,signal,onToken}){
  const latestUser=[...recent].reverse().find(m=>m.role==="user")?.content||"";
  const intro=latestUser.match(/^\s*(?:hi[, ]+)?(?:my name is|i am|i['’]m|call me)\s+([a-z][a-z .'-]{0,35})[.!?\s]*$/i);
  const userName=intro?intro[1].trim().replace(/[.!?]+$/,""):"";
+ if(userName){const answer="Got it — you’re "+userName+". What would you like to work on?";status("Local AI ready · conversation understood");if(typeof onToken==="function")onToken(answer);return answer}
  const conversationNote=userName?"\n\nUSER CONTEXT: The user has just introduced themself as "+userName+". This name belongs to the user, not LUNA. Acknowledge naturally and address the user by that name only when it feels appropriate.":"";
  const msgs=[{role:"system",content:SYSTEM+conversationNote+(context?"\n\nRelevant user-provided workspace and learning context:\n"+context:"")}];
  let remaining=14000,selected=[];
