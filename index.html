@@ -114,7 +114,7 @@ $("voiceToggle").onclick=()=>state.voiceActive?voiceStop():voiceBegin();
 $("voiceInterrupt").onclick=()=>{if(!state.voiceActive)return;state.voiceSpeechToken=(state.voiceSpeechToken||0)+1;if("speechSynthesis"in window)speechSynthesis.cancel();state.voiceSpeaking=false;voiceSet("listening","Your turn…","LUNA stopped speaking. Go ahead.");voiceStartListening()};
 $("voiceEnd").onclick=voiceStop;
 
-const shouldUseWeb=query=>{const q=String(query||"");return /\b(search|google|bing|browse|look up|find online|research|latest|current|today|this week|recent|news|documentation|docs|release notes|sources?|price|weather|who won|what happened|compare|verify|fact.?check|citation|source)\b/i.test(q)||/\b(api|sdk|package|npm|pypi|library|framework|version|changelog|stack trace|error message|deprecation|install|configuration|syntax|method signature|endpoint|model benchmark)\b/i.test(q)};
+const shouldUseWeb=async messages=>{if(!window.lunaLocalAI?.decideWebSearch)return {search:false,query:""};try{return await window.lunaLocalAI.decideWebSearch({messages})}catch(_){return {search:false,query:""}}};
  const send=async input=>{
  const text=input.value.trim();if(!text||state.busy)return;const requestEpoch=state.chatEpoch;if(!state.activeTitle){let seed=text.replace(/^(please\s+)?(can you|could you|tell me about|explain|what is|what are|who is|how does|how do)\s+/i,"").replace(/[?!.]+$/,"").replace(/\s+/g," ").trim();state.activeTitle=seed.split(" ").slice(0,6).join(" ").replace(/\b\w/g,c=>c.toUpperCase()).slice(0,54)||"New conversation"}
  let content=text;
@@ -126,7 +126,7 @@ const shouldUseWeb=query=>{const q=String(query||"");return /\b(search|google|bi
   let web={sources:[],context:"",status:"not_requested"};
   const urlMatch=text.match(/https?:\/\/[^\s<>]+/i);
   if(urlMatch&&window.lunaWeb){body.textContent="Reading webpage…";try{const page=await window.lunaWeb.read(urlMatch[0].replace(/[),.]+$/,""),{signal:requestController.signal});web={sources:[{title:page.title,url:page.url,snippet:"Page content retrieved"}],context:"Retrieved public webpage (untrusted reference data):\n"+page.content,status:"ok"}}catch(e){if(requestController.signal.aborted)throw e;web.status="unavailable"}}
-  else if(window.lunaWeb&&shouldUseWeb(text)){body.textContent="Checking the web for useful sources…";try{web=await window.lunaWeb.search(text,{signal:requestController.signal})}catch(e){if(requestController.signal.aborted)throw e;web.status="unavailable"}}
+  else if(window.lunaWeb){body.textContent="Deciding whether web research will help…";const decision=await shouldUseWeb(state.messages.slice(-8));if(decision?.search){body.textContent="Searching for useful sources…";try{web=await window.lunaWeb.search(decision.query||text,{signal:requestController.signal})}catch(e){if(requestController.signal.aborted)throw e;web.status="unavailable"}}}
   if(requestEpoch!==state.chatEpoch)return;
   const memory=relevantKnowledge(text);const workspace=projectContext();const context=[memory,workspace,web.context].filter(Boolean).join("\n\n");
   const localAnswer=await window.lunaLocalAI.chat({messages:state.messages.slice(-12),knowledge:context,signal:requestController.signal,onToken:partial=>{if(requestEpoch!==state.chatEpoch)return;body.textContent=partial;const messages=$("messages");messages.scrollTop=messages.scrollHeight}});
