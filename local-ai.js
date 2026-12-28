@@ -32,6 +32,8 @@ async function chat({messages,knowledge,signal,onToken}){
  for(let i=recent.length-1;i>=0;i--){const m=recent[i],limit=i===recent.length-1?6500:2200,content=m.content.slice(-Math.min(limit,remaining));if(!content)continue;selected.unshift({role:m.role,content});remaining-=content.length;if(remaining<=0)break}
  msgs.push(...selected);
  status("Thinking locally…");
+ // WebLLM retains an internal chat cache; clear it before replaying this chat's messages.
+ if(typeof engine.resetChat==="function")await engine.resetChat();
  const interrupt=()=>{try{engine?.interruptGenerate?.()}catch(_){}};
  signal?.addEventListener("abort",interrupt,{once:true});
  try{
@@ -55,5 +57,5 @@ async function chat({messages,knowledge,signal,onToken}){
 }
 function init(){const button=document.getElementById("lunaLoadModel");if(button)button.addEventListener("click",async()=>{try{await load()}catch(e){status("Could not load model");alert("LUNA local AI: "+(e?.message||String(e)))}});status("AI not loaded · choose a model")}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
-window.lunaLocalAI={load,chat,status,onStatus(fn){listeners.push(fn)},get ready(){return !!engine},get progress(){return progressText}};
+window.lunaLocalAI={load,chat,status,async resetChat(){if(engine&&typeof engine.resetChat==="function")await engine.resetChat()},onStatus(fn){listeners.push(fn)},get ready(){return !!engine},get progress(){return progressText}};
 })();
