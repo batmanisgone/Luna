@@ -7,9 +7,14 @@ async function load(){
  if(loading)return;
  if(!navigator.gpu){status("WebGPU unavailable");throw new Error("This browser or device does not support WebGPU. Try a current Chrome or Edge browser on a compatible device.")}
  const select=document.getElementById("lunaModelSelect"),button=document.getElementById("lunaLoadModel"),id=select?.value||"Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC";
- if(engine){if(loadedModel===id){status("Local AI ready");return}throw new Error("A different model is already loaded. Reload LUNA, choose the new model, then load it.")}
  loading=true;if(button)button.disabled=true;
  try{
+  if(engine&&loadedModel!==id){
+   status("Unloading previous model…");
+   if(typeof engine.unload!=="function")throw new Error("This runtime cannot switch models without a page reload. Reload LUNA, choose the new model, then load it.");
+   await engine.unload();engine=null;loadedModel=null;
+  }
+  if(engine&&loadedModel===id){status("Local AI ready · "+(MODELS[id]||id));return}
   status("Checking WebGPU…");const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw new Error("No compatible GPU adapter was found. Try the smaller 0.5B model or another WebGPU-capable device.");
   status("Loading WebLLM runtime…");const mod=await import("https://esm.run/@mlc-ai/web-llm");const create=mod.CreateMLCEngine||mod.default?.CreateMLCEngine;if(!create)throw new Error("The WebLLM runtime did not load correctly.");
   status("Downloading "+(MODELS[id]||id)+"…");
