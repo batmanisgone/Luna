@@ -22,26 +22,33 @@ async function read(url,{signal}={}){
 function parseSearchPage(markdown){
  const results=[],seen=new Set();
  const re=/\[([^\]]{3,180})\]\((https?:\/\/[^)\s]+)\)/g;let m;
- while((m=re.exec(markdown))&&results.length<8){
+ while((m=re.exec(markdown))&&results.length<10){
   let url=m[2].replace(/&amp;/g,"&");let u;try{u=new URL(url)}catch(_){continue}
-  if(/(^|\.)((duckduckgo|google|bing|r\.jina)\.com|html\.duckduckgo\.com)$/.test(u.hostname))continue;
+  if(/(^|\.)(google\.com|bing\.com|duckduckgo\.com|html\.duckduckgo\.com|r\.jina\.ai)$/.test(u.hostname))continue;
   if(seen.has(u.href))continue;seen.add(u.href);
-  const before=markdown.slice(Math.max(0,m.index-300),m.index);
-  const snippet=clean(before.split("\n").slice(-3).join(" ")).slice(-280);
+  const before=markdown.slice(Math.max(0,m.index-420),m.index);
+  const snippet=clean(before.split("\n").slice(-4).join(" ")).slice(-360);
   results.push({title:clean(m[1]),url:u.href,snippet});
  }
  return results;
 }
-async function search(query,{signal}={}){
+const SEARCHERS={
+ google:q=>READER+"http://www.google.com/search?q="+encodeURIComponent(q),
+ bing:q=>READER+"http://www.bing.com/search?q="+encodeURIComponent(q),
+ duckduckgo:q=>READER+"http://html.duckduckgo.com/html/?q="+encodeURIComponent(q)
+};
+async function search(query,{signal,provider="auto",readPages=true}={}){
  const q=String(query||"").trim().slice(0,300);if(!q)throw new Error("Enter something to search for.");
- let sources=[],context="";
- // Use a public search-results page through the Reader endpoint; no model API key is required.
- try{
-  const searchUrl=READER+"http://html.duckduckgo.com/html/?q="+encodeURIComponent(q);
-  const page=await fetchText(searchUrl,signal,18000);
-  sources=parseSearchPage(page);
- }catch(e){if(signal?.aborted)throw e}
- // Fallback: DuckDuckGo's public instant-answer API (summaries and related topics, not full SERPs).
+ const order=provider==="google"?["google","bing","duckduckgo"]:provider==="bing"?["bing","google","duckduckgo"]:["google","bing","duckduckgo"];
+ let sources=[],usedProvider="";
+ for(const engineName of order){
+  if(signal?.aborted)throw new DOMException("Request cancelled","AbortError");
+  try{
+   const page=await fetchText(SEARCHERS[engineName](q),signal,22000);
+   const parsed=parseSearchPage(page);
+   if(parsed.length){sources=parsed;usedProvider=engineName;break}
+  }catch(e){if(signal?.aborted)throw e}
+ }
  if(!sources.length){
   try{
    const endpoint="https://api.duckduckgo.com/?q="+encodeURIComponent(q)+"&format=json&no_html=1&skip_disambig=1";
@@ -49,19 +56,17 @@ async function search(query,{signal}={}){
    if(response.ok){
     const data=await response.json();
     if(data.AbstractText&&data.AbstractURL)sources.push({title:data.Heading||q,url:data.AbstractURL,snippet:data.AbstractText});
-    const flatten=items=>(items||[]).forEach(item=>{if(item.Topics)flatten(item.Topics);else if(item.FirstURL&&item.Text&&sources.length<5)sources.push({title:item.Text.split(" - ")[0],url:item.FirstURL,snippet:item.Text})});
-    flatten(data.RelatedTopics);
+    const flatten=items=>(items||[]).forEach(item=>{if(item.Topics)flatten(item.Topics);else if(item.FirstURL&&item.Text&&sources.length<6)sources.push({title:item.Text.split(" - ")[0],url:item.FirstURL,snippet:item.Text})});
+    flatten(data.RelatedTopics);if(sources.length)usedProvider="duckduckgo";
    }
   }catch(e){if(signal?.aborted)throw e}
  }
- // Read the first two public results so LUNA can reason from page content, not just titles.
- const pages=await Promise.all(sources.slice(0,3).map(async item=>{try{return await read(item.url,{signal})}catch(_){return null}}));
- const blocks=[];
- sources.forEach((item,i)=>blocks.push("Source "+(i+1)+": "+item.title+"\nURL: "+item.url+"\nSnippet: "+(item.snippet||"")));
- pages.filter(Boolean).forEach((page,i)=>blocks.push("Readable page "+(i+1)+": "+page.url+"\n"+page.content.slice(0,6500)));
- context=blocks.join("\n\n").slice(0,16000);
- return {query:q,sources:sources.slice(0,5),context,status:sources.length?"ok":"no_results"};
+ const pages=readPages?await Promise.all(sources.slice(0,2).map(async item=>{try{return await read(item.url,{signal})}catch(_){return null}})):[];
+ const blocks=["Search provider: "+(usedProvider||"none"),"Search query: "+q];
+ sources.slice(0,6).forEach((item,i)=>blocks.push("Source "+(i+1)+": "+item.title+"\nURL: "+item.url+"\nSnippet: "+(item.snippet||"")));
+ pages.filter(Boolean).forEach((page,i)=>blocks.push("Readable page "+(i+1)+": "+page.url+"\n"+page.content.slice(0,2800)));
+ return {query:q,provider:usedProvider,sources:sources.slice(0,6),context:blocks.join("\n\n").slice(0,provider==="lite"?2800:9000),status:sources.length?"ok":"no_results"};
 }
-function openSearch(query){const q=String(query||"").trim();if(!q)return false;window.open("https://duckduckgo.com/?q="+encodeURIComponent(q),"_blank","noopener,noreferrer");return true}
-window.lunaWeb={search,read,openSearch,safeUrl};
+function openSearch(query,provider="google"){const q=String(query||"").trim();if(!q)return false;const base=provider==="bing"?"https://www.bing.com/search?q=":provider==="duckduckgo"?"https://duckduckgo.com/?q=":"https://www.google.com/search?q=";window.open(base+encodeURIComponent(q),"_blank","noopener,noreferrer");return true}
+window.lunaWeb={search,read,openSearch,safeUrl,providers:["google","bing","duckduckgo"]};
 })();
