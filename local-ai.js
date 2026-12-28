@@ -32,6 +32,8 @@ async function chat({messages,knowledge,signal,onToken}){
  for(let i=recent.length-1;i>=0;i--){const m=recent[i],limit=i===recent.length-1?6500:2200,content=m.content.slice(-Math.min(limit,remaining));if(!content)continue;selected.unshift({role:m.role,content});remaining-=content.length;if(remaining<=0)break}
  msgs.push(...selected);
  status("Thinking locally…");
+ const interrupt=()=>{try{engine?.interruptGenerate?.()}catch(_){}};
+ signal?.addEventListener("abort",interrupt,{once:true});
  try{
   const stream=await engine.chat.completions.create({messages:msgs,temperature:0.65,top_p:0.9,max_tokens:1600,stream:true});
   let answer="";
@@ -49,7 +51,7 @@ async function chat({messages,knowledge,signal,onToken}){
   if(!answer.trim())throw new Error("The local model returned an empty answer. Try a shorter prompt or reload the model.");
   status("Local AI ready · private on this device");return answer.trim();
  }catch(e){if(e?.name==="AbortError")throw e;status("Generation failed");throw new Error("Local model error: "+(e?.message||String(e)))}
-
+ finally{signal?.removeEventListener("abort",interrupt)}
 }
 function init(){const button=document.getElementById("lunaLoadModel");if(button)button.addEventListener("click",async()=>{try{await load()}catch(e){status("Could not load model");alert("LUNA local AI: "+(e?.message||String(e)))}});status("AI not loaded · choose a model")}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
