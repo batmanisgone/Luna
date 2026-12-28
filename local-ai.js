@@ -131,16 +131,16 @@ async function learnConversation({messages=[],answer=""}={}) {
  if(!engine)return null;
  const recent=(Array.isArray(messages)?messages:[]).filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").slice(-6);
  const latest=[...recent].reverse().find(m=>m.role==="user")?.content||"";
- const prior=recent.filter(m=>m.role==="assistant").slice(-2).map(m=>m.content.slice(0,500)).join("\\n");
+ const prior=recent.filter(m=>m.role==="assistant").slice(-2).map(m=>m.content.slice(0,500)).join("\n");
  // Only learn from explicit correction/feedback; never infer private traits or silently archive chats.
- if(!/\\b(you misunderstood|that's wrong|that is wrong|not what i asked|be more concise|too long|too short|stop doing|don't do that|do not do that|i meant|you forgot|you keep|please remember|from now on|better if|answer directly|less formal|more detail|explain simpler)\\b/i.test(latest))return null;
- const prompt="You are LUNA's conversation-quality reviewer. Extract one reusable, GENERAL response-behavior lesson only if the user's latest message explicitly corrects or gives feedback about how LUNA should communicate. Do not save names, personal facts, sensitive information, project secrets, conversation transcripts, or inferred personality/preferences. Convert the feedback into an abstract rule that could improve future conversations with anyone. If no clear reusable rule exists, output exactly NONE. Otherwise output only JSON: {\\"title\\":\\"short title\\",\\"lesson\\":\\"one concise general instruction\\"}. Under 240 characters for lesson.\\nLatest user feedback: "+latest.slice(0,700)+"\\nRecent assistant context (for interpreting feedback only; do not copy): "+prior.slice(0,700)+"\\nLatest answer: "+String(answer||"").slice(0,700);
+ if(!/\b(you misunderstood|that's wrong|that is wrong|not what i asked|be more concise|too long|too short|stop doing|don't do that|do not do that|i meant|you forgot|you keep|please remember|from now on|better if|answer directly|less formal|more detail|explain simpler)\b/i.test(latest))return null;
+ const prompt="You are LUNA's conversation-quality reviewer. Extract one reusable, GENERAL response-behavior lesson only if the user's latest message explicitly corrects or gives feedback about how LUNA should communicate. Do not save names, personal facts, sensitive information, project secrets, conversation transcripts, or inferred personality/preferences. Convert the feedback into an abstract rule that could improve future conversations with anyone. If no clear reusable rule exists, output exactly NONE. Otherwise output only JSON: {\"title\":\"short title\",\"lesson\":\"one concise general instruction\"}. Under 240 characters for lesson.\nLatest user feedback: "+latest.slice(0,700)+"\nRecent assistant context (for interpreting feedback only; do not copy): "+prior.slice(0,700)+"\nLatest answer: "+String(answer||"").slice(0,700);
  try{
   if(typeof engine.resetChat==="function")await engine.resetChat();
   const result=await engine.chat.completions.create({messages:[{role:"user",content:prompt}],temperature:0.1,top_p:0.8,max_tokens:100,stream:false});
   const raw=String(result?.choices?.[0]?.message?.content||"").trim();
-  if(!raw||/^NONE\\b/i.test(raw))return null;
-  const parsed=JSON.parse(raw.replace(/^\\x60{3}(?:json)?\\s*/i,"").replace(/\\s*\\x60{3}$/,""));
+  if(!raw||/^NONE\b/i.test(raw))return null;
+  const parsed=JSON.parse(raw.replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,""));
   if(typeof parsed.title!=="string"||typeof parsed.lesson!=="string"||!parsed.title.trim()||!parsed.lesson.trim())return null;
   return {title:parsed.title.trim().slice(0,80),lesson:parsed.lesson.trim().slice(0,240)};
  }catch(_){return null}finally{try{if(typeof engine.resetChat==="function")await engine.resetChat()}catch(_){}}
