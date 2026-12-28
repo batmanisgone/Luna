@@ -52,7 +52,7 @@ LUNA can generate, explain, review and debug code across major language families
 
 - `index.html`: interface, chat, local history, workspace, preview, animation playground, import/export and voice UI.
 - `local-ai.js`: WebGPU detection, model loading, model switching where supported, context budgeting and streamed local chat completions.
-- `.github/workflows/pages.yml`: deployment and syntax checks.
+- `.github/workflows/pages.yml`: deployment plus syntax checks for both local-ai.js and the embedded application script.
 - `README.md`: setup and capability boundaries.
 
 ## Credits and licenses
