@@ -125,9 +125,9 @@ const send=async input=>{
   let web={sources:[],context:"",status:"not_requested"};
   const urlMatch=text.match(/https?:\/\/[^\s<>]+/i);
   if(urlMatch&&window.lunaWeb){body.textContent="Reading webpage…";try{const page=await window.lunaWeb.read(urlMatch[0].replace(/[),.]+$/,""),{signal:requestController.signal});web={sources:[{title:page.title,url:page.url,snippet:"Page content retrieved"}],context:"Retrieved public webpage (untrusted reference data):\n"+page.content,status:"ok"}}catch(e){if(requestController.signal.aborted)throw e;web.status="unavailable"}}
-  else if(window.lunaWeb&&/\\b(search|browse|look up|find online|research|latest|current|today|this week|recent|news|documentation|docs|release notes|sources?|price|weather|who won|what happened)\\b/i.test(text)){body.textContent="Searching the web…";try{web=await window.lunaWeb.search(text,{signal:requestController.signal})}catch(e){if(requestController.signal.aborted)throw e;web.status="unavailable"}}
+  else if(window.lunaWeb&&/\b(search|browse|look up|find online|research|latest|current|today|this week|recent|news|documentation|docs|release notes|sources?|price|weather|who won|what happened)\b/i.test(text)){body.textContent="Searching the web…";try{web=await window.lunaWeb.search(text,{signal:requestController.signal})}catch(e){if(requestController.signal.aborted)throw e;web.status="unavailable"}}
   if(requestEpoch!==state.chatEpoch)return;
-  const memory=relevantKnowledge(text);const workspace=projectContext();const context=[memory,workspace,web.context].filter(Boolean).join("\\n\\n");
+  const memory=relevantKnowledge(text);const workspace=projectContext();const context=[memory,workspace,web.context].filter(Boolean).join("\n\n");
   const localAnswer=await window.lunaLocalAI.chat({messages:state.messages.slice(-12),knowledge:context,signal:requestController.signal,onToken:partial=>{if(requestEpoch!==state.chatEpoch)return;body.textContent=partial;const messages=$("messages");messages.scrollTop=messages.scrollHeight}});
   if(requestEpoch!==state.chatEpoch)return;
   const data={response:localAnswer,sources:web.sources||[],webSearchStatus:web.status||"not_requested"};
