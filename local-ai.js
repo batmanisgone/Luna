@@ -34,6 +34,7 @@ async function chat({messages,knowledge,signal,onToken}){
  status("Thinking locally…");
  // WebLLM retains an internal chat cache; clear it before replaying this chat's messages.
  if(typeof engine.resetChat==="function")await engine.resetChat();
+ if(signal?.aborted)throw new DOMException("Request cancelled","AbortError");
  const interrupt=()=>{try{engine?.interruptGenerate?.()}catch(_){}};
  signal?.addEventListener("abort",interrupt,{once:true});
  try{
