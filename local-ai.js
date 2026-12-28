@@ -26,7 +26,7 @@ async function load(){
 async function performChat({messages,knowledge,signal,onToken}){
  if(signal?.aborted)throw new DOMException("Request cancelled","AbortError");
  if(!engine)throw new Error("Load a local AI model first using the Load local AI button at the top of LUNA. The model downloads only after you choose to load it.");
- const context=String(knowledge||"").slice(0,4500),recent=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").slice(-12);
+ const context=String(knowledge||"").slice(0,loadedModel==="SmolLM2-360M-Instruct-q4f32_1-MLC"?2600:4500),recent=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").slice(-12);
  const latestUser=[...recent].reverse().find(m=>m.role==="user")?.content||"";
  const intro=latestUser.match(/^\s*(?:hi[, ]+)?(?:my name is|i am|i['’]m|call me)\s+([a-z][a-z .'-]{0,35})[.!?\s]*$/i);
  const userName=intro?intro[1].trim().replace(/[.!?]+$/,""):"";
