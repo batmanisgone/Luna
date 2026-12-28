@@ -107,7 +107,7 @@ async function extractKnowledge({query,context,sources=[]}={}){
   const result=await engine.chat.completions.create({messages:[{role:"user",content:prompt}],temperature:0.1,top_p:0.8,max_tokens:isLite?220:420,stream:false});
   let raw=String(result?.choices?.[0]?.message?.content||"").trim().replace(/^\`\`\`(?:json)?\s*/i,"").replace(/\s*\`\`\`$/,"");
   const parsed=JSON.parse(raw);if(!Array.isArray(parsed.lessons))return [];
-  return parsed.lessons.slice(0,3).filter(x=>x&&typeof x.title==="string"&&typeof x.lesson==="string"&&x.title.trim()&&x.lesson.trim()&&Number(x.confidence)>=0.8&&(!x.source||sourceList.some(s=>s.url===x.source))).map(x=>({title:x.title.trim().slice(0,90),lesson:x.lesson.trim().slice(0,500),source:x.source||""}));
+  return parsed.lessons.slice(0,3).filter(x=>x&&typeof x.title==="string"&&typeof x.lesson==="string"&&x.title.trim()&&x.lesson.trim()&&Number(x.confidence)>=0.8&&sourceList.some(s=>s.url===x.source)).map(x=>({title:x.title.trim().slice(0,90),lesson:x.lesson.trim().slice(0,500),source:x.source||""}));
  }catch(_){return []}finally{try{if(typeof engine.resetChat==="function")await engine.resetChat()}catch(_){}}
 }
 async function chat(options){
