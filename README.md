@@ -22,6 +22,7 @@ Model size labels in the interface are estimates, not guaranteed memory requirem
 ## What works in this version
 
 - Local chat inference with streamed text output and model-loading progress.
+- Optional SmolLM2 360M lightweight chat model (roughly 200–230 MB model download in the documented WebLLM configuration; actual memory use is higher).
 - Browser-local conversation history.
 - Browser-local IndexedDB lessons that users explicitly save or teach.
 - Optional project context from the Workspace, with common secret-like files excluded.
@@ -29,7 +30,9 @@ Model size labels in the interface are estimates, not guaranteed memory requirem
 - HTML/CSS/JavaScript preview in a sandboxed iframe.
 - A JavaScript developer console and static checks for HTML structure, JavaScript syntax and CSS brace balance.
 - Animation starter project, playback controls and viewport sizing.
-- Browser speech recognition and speech synthesis where supported.
+- Browser speech recognition and speech synthesis where supported, with a persistent live-call control.
+- Optional web search for explicit/current-information requests, plus public webpage reading from pasted HTTP(S) URLs through a reader service.
+- A Browse web button that opens an external search-results tab.
 
 ## Language coverage vs execution
 
@@ -41,11 +44,13 @@ LUNA can generate, explain, review and debug code across major language families
 
 - Chat history and project files remain in browser storage on the visitor's device.
 - Reusable lessons are stored in browser IndexedDB only when saved through the learning controls.
-- Prompts are sent to the local WebLLM engine, not to an LUNA inference API.
+- Ordinary chat prompts are sent to the local WebLLM engine, not to an LUNA inference API.
+- When web search or webpage reading is used, the search query or requested public URL is sent to the external search/reader services. Retrieved page text is supplied to the local model as untrusted context.
 - Model weights are downloaded from the model publisher's distribution host after the visitor chooses to load a model; the WebLLM runtime is loaded from esm.run.
 - GitHub Pages hosts the app but does not perform AI inference.
 - There is no cloud inference quota in this local setup, but each device has finite compute, memory, battery and storage.
-- This version has no built-in live web search, no remote fallback and no unlimited context or compute.
+- Web search and page reading depend on third-party public endpoints and may be rate-limited or blocked; they are not a full interactive browser and cannot access pages behind logins.
+- There is no remote model-inference fallback and no unlimited context or compute.
 - The model can make mistakes. Static checks do not replace browser testing, language-specific compilers or security review.
 
 ## Architecture
