@@ -70,6 +70,7 @@ Also record latency, provider failures and actual cost/credits. LUNA must inspec
 6. Keep a changelog and preserve known-good versions.
 7. Run the held-out set once for final comparison.
 8. Report scores, confidence/limitations, failures, latency and cost.
+9. Export contact sheets, scorecards, representative failures and a compact manifest so the assistant can independently inspect actual results and return further corrections.
 
 Do not keep iterating merely to inflate scores. Do not count missing or failed jobs as generated images. Use bounded concurrency, provider rate limits, resumable checkpoints and retries only for transient failures.
 
