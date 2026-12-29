@@ -32,6 +32,41 @@ body.dark{color-scheme:dark;--bg:#1f1e21;--panel:#29272b;--panel2:#353238;--ink:
 
 /* LUNA image editor */
 .image-studio{max-width:1180px;margin:0 auto;padding:26px 22px 40px}.image-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}.image-head h2{font-size:25px;letter-spacing:-.8px;margin:0}.image-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.image-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:start}.image-canvas-wrap{min-height:420px;background:repeating-conic-gradient(#e8e6e2 0 25%,#f5f4f1 0 50%) 50%/22px 22px;border:1px solid var(--line);border-radius:13px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:18px}.image-canvas-wrap canvas{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;background:white;box-shadow:0 8px 28px #0002;touch-action:none}.image-empty{color:#817d86;text-align:center;padding:30px;max-width:360px}.image-empty strong{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}.image-tools{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;display:grid;gap:11px}.image-toolgroup{display:grid;gap:7px}.image-toolgroup label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}.image-toolgroup input[type=range]{width:100%;accent-color:var(--accent)}.image-toolrow{display:flex;gap:6px;flex-wrap:wrap}.image-toolrow button,.image-tools button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 9px;font-size:11px}.image-toolrow button:hover,.image-tools button:hover{border-color:#c9b7d9;color:var(--accent)}.image-tools .image-primary{background:#302d32;color:#fff;border-color:#302d32}.image-tools .image-primary:hover{background:var(--accent);color:#fff}.image-tools .image-sep{height:1px;background:var(--line)}.image-tools .image-note{font-size:10px;color:var(--muted);line-height:1.5}.image-studio input[type=file]{display:none}@media(max-width:760px){.image-layout{grid-template-columns:1fr}.image-canvas-wrap{min-height:300px}.image-head{align-items:start;flex-direction:column}.image-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.image-toolgroup,.image-sep,.image-note{grid-column:1/-1}}
+
+/* Android and compact-screen usability */
+@media(max-width:600px){
+  html,body{width:100%;min-width:0;min-height:100%;overscroll-behavior-y:contain}
+  .shell{display:block;height:100dvh;min-height:100svh;overflow:hidden}
+  .sidebar{position:fixed;z-index:40;left:0;right:0;bottom:0;width:100%;height:calc(62px + env(safe-area-inset-bottom));padding:4px 7px calc(4px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);overflow:visible;display:flex;flex-direction:row;align-items:center;justify-content:center;background:var(--panel)}
+  .sidebar .brand,.sidebar .section,.sidebar .history,.sidebar .sidebottom{display:none}
+  .sidebar .navgroup{display:flex;align-items:stretch;justify-content:space-around;gap:3px;width:100%;height:100%}
+  .sidebar .nav{height:52px;min-width:0;flex:1;flex-direction:column;justify-content:center;gap:3px;padding:4px 2px;border-radius:9px;font-size:10px}
+  .sidebar .nav svg{width:19px;height:19px}
+  .sidebar .navlabel{display:block;max-width:100%;font-size:9px;line-height:1.1;text-align:center}
+  .main{height:100dvh;min-height:100svh;padding-bottom:calc(62px + env(safe-area-inset-bottom));}
+  .topbar{height:auto;min-height:56px;padding:7px 10px;gap:6px;flex-wrap:wrap}
+  .topleft{gap:6px;flex:1 1 auto}.topleft .modelpill{font-size:9px;padding:6px 7px}
+  .topright{gap:5px;flex:1 1 100%;justify-content:flex-end;min-width:0}
+  .local-ai-controls{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%}
+  .local-ai-controls select{min-width:0;max-width:min(42vw,170px);height:38px;font-size:10px}
+  .local-ai-controls #lunaLoadModel{height:38px;font-size:10px;padding:0 8px}
+  .topright>#voiceToggle,.topright>a.tool{display:none}
+  .topright>#searchBtn,.topright>#newChat{height:38px;min-width:38px}
+  .stage{min-height:0;overscroll-behavior:contain}
+  .home{padding:24px 12px}.homeinner{width:100%}.headline{font-size:clamp(29px,8vw,38px)}
+  .conversation{padding:17px 11px}.messages{padding-bottom:12px}.composebottom{padding-bottom:8px}
+  .composer textarea{font-size:16px;max-height:35dvh}
+  .workspace{padding:8px;gap:8px}.multiworkspace{overflow:auto;min-height:0}.multiworkspace>.workpane{min-height:260px}
+  .image-studio{padding:16px 10px calc(22px + env(safe-area-inset-bottom))}.image-layout{grid-template-columns:minmax(0,1fr)}
+  .image-canvas-wrap{min-height:220px;max-height:48dvh;padding:8px}.image-canvas-wrap canvas{max-height:44dvh;max-width:100%;touch-action:none}
+  .image-tools{grid-template-columns:minmax(0,1fr);padding:11px}.image-toolgroup,.image-sep,.image-note{grid-column:1}
+  .image-toolrow button,.image-tools button,.image-head button{min-height:42px;font-size:12px}
+  .image-toolgroup input[type=range]{min-height:30px;touch-action:pan-y}
+  .image-head{gap:10px}.image-head h2{font-size:23px}.image-head .image-toolrow{width:100%}.image-head .image-toolrow button{flex:1}
+  .library,.settings{padding:22px 12px calc(28px + env(safe-area-inset-bottom))}
+  button,.tool,.primary,.runbtn{touch-action:manipulation}
+}
+@media(min-width:601px) and (max-width:800px){.topbar{padding:0 12px}.topright{gap:6px}.image-studio{padding:20px 14px}.image-layout{grid-template-columns:minmax(0,1fr) 230px}}
 </style></head>
 <body><div class="shell" id="shell">
 <aside class="sidebar"><div class="brand"><div class="mark">✦</div><div class="brandname">LUNA<span>.</span></div></div>
