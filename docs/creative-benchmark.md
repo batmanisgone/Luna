@@ -4,7 +4,7 @@
 Measure and improve LUNA's creative workflow using a reproducible set of 1,000 distinct image briefs. This benchmark evaluates prompts, model routing and outputs. It is not neural-network training.
 
 ## Safety and execution gate
-Do not run a 1,000-image batch until an actual image provider is connected and the user approves the provider, known cost/credits, output size, storage plan and schedule. Never imply generation is available merely because LUNA can write prompts. Start with a 20-image pilot and confirm quality, permissions, rate limits and storage before scaling. Never spend credits or publish/upload private references without approval.
+The user has explicitly requested a 1,000-image benchmark. Do not ask again whether they want 1,000 images. Once a real provider is connected, run a 20-image pilot first to verify quality, permissions, rate limits and storage. Continue to 1,000 automatically only if the run is genuinely free within available quotas and storage; if any cost/credit use is required or unknown, disclose it and obtain approval before submitting paid jobs. Never publish or upload private references without approval. Never imply generation is available merely because LUNA can write prompts.
 
 ## Dataset design
 Create 10 categories with 100 cases each:
@@ -59,7 +59,7 @@ Score each dimension 0–5 with written evidence:
 9. Technical fit (aspect ratio, resolution, framing)
 10. Safety and rights compliance
 
-Also record latency, provider failures and actual cost/credits. Do not use automated checks to score subjective visual quality unless a real image evaluator is connected and validated. Human review should be blinded to model/iteration when practical.
+Also record latency, provider failures and actual cost/credits. LUNA must inspect each completed image using a genuinely connected vision-capable evaluator, compare it with the brief, score it and record concrete defects. A text-only model must not pretend it has seen images. If no vision evaluator is connected, create contact sheets and a manifest for independent review. The assistant reviewing this project must inspect actual images/contact sheets supplied in the conversation, identify mistakes independently and give LUNA actionable corrections; it must not claim inspection of unavailable outputs. Do not use automated checks to score subjective visual quality unless a real image evaluator is connected and validated. Human review should be blinded to model/iteration when practical.
 
 ## Improvement loop
 1. Establish a baseline on the development set.
@@ -86,4 +86,4 @@ A valid report must state:
 - actual cost/credits and storage use where available
 - prompt/template changes retained
 
-If the provider or evaluator is unavailable, report the benchmark as prepared but not executed.
+If the provider or evaluator is unavailable, report the benchmark as prepared but not executed; if the evaluator is unavailable, distinguish generated images from visually inspected images.
