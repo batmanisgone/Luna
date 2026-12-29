@@ -19,13 +19,17 @@
 </style></head>
 <body><main class="app"><header class="top"><div class="brand">LUNA<span>.</span></div><span class="muted">LITE · chat · research · coding</span><span class="status" id="lunaModelStatus">Model not loaded</span><a class="btn" href="./index.html">Full workspace ↗</a></header>
 <section class="intro"><h1>Less weight. Same curiosity.</h1><p>Lite now offers Qwen3 1.7B as its recommended model, with Qwen3 4B and Llama 3.2 3B for stronger answers. Smaller fallbacks remain available. Choose a model your device can handle; listed VRAM figures are estimates, not guaranteed device requirements. Models download only when you choose to load them and are cached by your browser.</p></section>
-<div class="actions"><select id="lunaModelSelect" aria-label="Lite model">
-<option value="Qwen3-0.6B-q4f16_1-MLC" selected>Android friendly · Qwen3 0.6B · ~1.4 GB VRAM</option>
-<option value="Qwen3-1.7B-q4f16_1-MLC">Balanced · Qwen3 1.7B · ~2.0 GB VRAM</option>
-<option value="Qwen3-4B-q4f16_1-MLC">Higher quality · Qwen3 4B · ~3.4 GB VRAM</option>
-<option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Balanced · Llama 3.2 3B · ~2.2 GB VRAM</option>
-<option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Low memory · Llama 3.2 1B · ~1.1 GB VRAM</option>
-<option value="SmolLM2-360M-Instruct-q4f32_1-MLC">Tiny fallback · SmolLM2 360M · ~580 MB VRAM</option>
+<div class="actions"><select id="lunaModelSelect" aria-label="Lite AI model">
+<optgroup label="MOBILE · ANDROID">
+<option value="Qwen3-0.6B-q4f16_1-MLC">LUNA Pocket — Qwen3 0.6B · 1.4 GB</option>
+<option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">LUNA Swift — Llama 3.2 1B · 879 MB</option>
+<option value="Qwen3-1.7B-q4f16_1-MLC">LUNA Mobile Pro — Qwen3 1.7B · 2.0 GB</option>
+</optgroup>
+<optgroup label="WINDOWS · DESKTOP">
+<option value="Qwen3-4B-q4f16_1-MLC">LUNA Core — Qwen3 4B · 3.4 GB</option>
+<option value="Qwen3-8B-q4f16_1-MLC">LUNA Think — Qwen3 8B · 5.6 GB</option>
+<option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">LUNA Studio — Llama 3.2 3B · 2.2 GB</option>
+</optgroup>
 </select><button class="btn" id="lunaLoadModel">Load Lite AI</button><button class="btn" id="call">◉ Start live call</button><button class="btn" id="fresh">＋ New chat</button><span class="muted">Chats stay in this browser.</span></div>
 <section class="messages" id="messages"></section><form class="composer" id="form"><textarea id="input" placeholder="Ask anything, research a topic, or get help with code…"></textarea><div class="actions"><span class="muted">Enter to send · Shift + Enter for a new line</span><span class="grow"></span><button class="btn" type="submit">Send ↗</button></div></form><footer class="foot">LUNA Lite · web research runs automatically when useful.</footer></main>
 <script src="./local-ai.js"></script><script src="./web-tools.js"></script><script>
