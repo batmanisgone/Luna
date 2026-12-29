@@ -129,17 +129,16 @@ body.dark{color-scheme:dark;--bg:#1f1e21;--panel:#29272b;--panel2:#353238;--ink:
 <button class="nav" id="themeToggle" title="Toggle appearance"><svg viewBox="0 0 24 24"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg><span class="navlabel">Appearance</span></button></div>
 </aside>
 <main class="main"><header class="topbar"><div class="topleft"><button class="iconbtn" id="collapse" title="Collapse sidebar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><span class="modelpill">LUNA LOCAL AI</span><span class="crumb" id="crumb">A space to think</span></div><div class="topright"><div class="local-ai-controls"><select id="lunaModelSelect" aria-label="Local AI model">
-<option value="Qwen3-0.6B-q4f16_1-MLC" selected>Android friendly · Qwen3 0.6B · ~1.4 GB VRAM</option>
-<option value="Qwen3-1.7B-q4f16_1-MLC">Balanced · Qwen3 1.7B · ~2.0 GB VRAM</option>
-<option value="Qwen3-4B-q4f16_1-MLC">Higher quality · Qwen3 4B · ~3.4 GB VRAM</option>
-<option value="Qwen3-8B-q4f16_1-MLC">High quality · Qwen3 8B · ~5.6 GB VRAM</option>
-<option value="Qwen2.5-Coder-7B-Instruct-q4f16_1-MLC">Advanced coding · Qwen Coder 7B · ~5.0 GB VRAM</option>
-<option value="Hermes-3-Llama-3.1-8B-q4f16_1-MLC">Conversation · Hermes 3 8B · ~4.8 GB VRAM</option>
-<option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Balanced · Llama 3.2 3B · ~2.2 GB VRAM</option>
-<option value="Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC">Coding · Qwen Coder 3B · ~2.4 GB VRAM</option>
-<option value="Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC">Compact · Qwen Coder 1.5B · ~1.6 GB VRAM</option>
-<option value="Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC">Small · Qwen Coder 0.5B · ~945 MB VRAM</option>
-<option value="SmolLM2-360M-Instruct-q4f32_1-MLC">Tiny · SmolLM2 360M · ~580 MB VRAM (basic)</option>
+<optgroup label="MOBILE · ANDROID">
+<option value="Qwen3-0.6B-q4f16_1-MLC">LUNA Pocket — Qwen3 0.6B · 1.4 GB</option>
+<option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">LUNA Swift — Llama 3.2 1B · 879 MB</option>
+<option value="Qwen3-1.7B-q4f16_1-MLC">LUNA Mobile Pro — Qwen3 1.7B · 2.0 GB</option>
+</optgroup>
+<optgroup label="WINDOWS · DESKTOP">
+<option value="Qwen3-4B-q4f16_1-MLC">LUNA Core — Qwen3 4B · 3.4 GB</option>
+<option value="Qwen3-8B-q4f16_1-MLC">LUNA Think — Qwen3 8B · 5.6 GB</option>
+<option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">LUNA Studio — Llama 3.2 3B · 2.2 GB</option>
+</optgroup>
 </select><button class="primary" id="lunaLoadModel">Load local AI</button><span id="lunaModelStatus" role="status">AI not loaded</span></div><button class="tool voice-toggle" type="button" id="voiceToggle" title="Start or end a live voice call">◉ Live call</button><a class="tool" href="./lite.html" style="text-decoration:none">Lite edition ↗</a><button class="iconbtn" id="searchBtn" title="Search conversations"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><button class="primary" id="newChat">＋ New chat</button></div></header>
 <section class="stage" id="stage">
 <div class="view active" id="view-home"><div class="home"><div class="homeinner"><div class="overline">A space to think, make, and explore</div><h1 class="headline" id="greeting">Good afternoon.</h1><p class="subline">Bring an idea. We'll work it through together.</p>
