@@ -41,7 +41,7 @@ async function load(){
    else throw new Error("The current WebLLM runtime cannot switch models in-place. Refresh LUNA, select the new model, and load again.");
    engine=null;loadedModel=null;
   }
-  if(engine&&loadedModel===id){status("Local AI ready · "+(MODELS[id]||id));return}
+  if(engine&&loadedModel===id){status("Local AI ready · "+(MODELS[id]||id));const root=document.getElementById("lunaLoadProgress");if(root){root.hidden=true;const fill=root.querySelector(".luna-progress-fill"),bar=root.querySelector("[role=progressbar]");if(fill){fill.classList.remove("indeterminate");fill.style.width="0%";}if(bar){bar.removeAttribute("aria-valuenow");bar.removeAttribute("aria-valuetext");}}return}
   status("Checking GPU compatibility…");updateLoadProgress({text:"Checking GPU compatibility…"});
   let adapter=null;
   try{adapter=await navigator.gpu.requestAdapter({powerPreference:"high-performance"});}catch(_){}
