@@ -32,7 +32,8 @@ async function load(){
  if(!window.isSecureContext)throw new Error("LUNA needs a secure HTTPS page to use WebGPU. Open the GitHub Pages HTTPS address, not a local or embedded preview.");
  if(!navigator.gpu){status("WebGPU not supported in this browser");throw new Error("This browser does not expose WebGPU. LUNA's on-device model cannot run here. Use a current WebGPU-capable desktop Chrome/Edge browser, or a supported Android Chrome device. This is a browser/device limitation, not a model download issue.");}
  const select=document.getElementById("lunaModelSelect"),button=document.getElementById("lunaLoadModel"),id=select?.value||"Qwen3-0.6B-q4f16_1-MLC";
- loading=true;if(button)button.disabled=true;\n updateLoadProgress({text:"Starting model load…"});
+ loading=true;if(button)button.disabled=true;
+ updateLoadProgress({text:"Starting model load…"});
  try{
   if(engine&&loadedModel!==id){
    status("Releasing previous model…");updateLoadProgress({text:"Releasing previous model…"});
@@ -60,6 +61,7 @@ async function load(){
   }
   status("Preparing "+(MODELS[id]||id)+"…");updateLoadProgress({text:"Preparing "+(MODELS[id]||id)+"…"});
   const created=await create(id,{initProgressCallback:p=>{
+   updateLoadProgress(p);
    const t=p?.text||(p?.progress!=null?("Downloading/loading "+Math.round(p.progress*100)+"%"):"Downloading model files…");
    status(String(t).slice(0,115));
   }});
