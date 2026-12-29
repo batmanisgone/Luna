@@ -67,6 +67,54 @@ body.dark{color-scheme:dark;--bg:#1f1e21;--panel:#29272b;--panel2:#353238;--ink:
   button,.tool,.primary,.runbtn{touch-action:manipulation}
 }
 @media(min-width:601px) and (max-width:800px){.topbar{padding:0 12px}.topright{gap:6px}.image-studio{padding:20px 14px}.image-layout{grid-template-columns:minmax(0,1fr) 230px}}
+
+/* Final Android layout override: keep phone screens out of the desktop rail layout. */
+@media screen and (max-width: 1000px) {
+  html, body { width:100%; min-width:0; height:100%; overflow:hidden; }
+  .shell, .shell.rail, .shell:not(.rail) {
+    display:block !important; width:100% !important; height:100dvh !important;
+    min-height:100svh !important; overflow:hidden !important;
+  }
+  .sidebar {
+    position:fixed !important; z-index:50 !important; inset:auto 0 0 0 !important;
+    display:flex !important; flex-direction:row !important; width:100% !important;
+    height:calc(66px + env(safe-area-inset-bottom)) !important;
+    padding:4px 8px calc(4px + env(safe-area-inset-bottom)) !important;
+    border:0 !important; border-top:1px solid var(--line) !important;
+    overflow:visible !important; background:var(--panel) !important;
+  }
+  .sidebar .brand, .sidebar .section, .sidebar .history, .sidebar .sidebottom { display:none !important; }
+  .sidebar .navgroup { display:flex !important; width:100% !important; height:100% !important;
+    align-items:stretch !important; justify-content:space-around !important; gap:3px !important; }
+  .sidebar .nav { display:flex !important; flex:1 1 0 !important; min-width:0 !important;
+    height:56px !important; flex-direction:column !important; justify-content:center !important;
+    align-items:center !important; gap:3px !important; padding:4px 2px !important; }
+  .sidebar .navlabel { display:block !important; max-width:100% !important; font-size:9px !important;
+    line-height:1.1 !important; text-align:center !important; }
+  .main { display:flex !important; width:100% !important; height:100dvh !important;
+    min-height:100svh !important; padding:0 0 calc(66px + env(safe-area-inset-bottom)) !important; }
+  .topbar { display:flex !important; flex:0 0 auto !important; width:100% !important;
+    min-height:54px !important; height:auto !important; padding:6px 9px !important;
+    flex-wrap:wrap !important; gap:5px !important; }
+  .topleft { display:flex !important; flex:0 0 auto !important; align-items:center !important; gap:6px !important; }
+  .topleft #collapse, .topleft .crumb { display:none !important; }
+  .topright { display:flex !important; flex:1 1 100% !important; width:100% !important;
+    min-width:0 !important; justify-content:space-between !important; align-items:center !important; gap:5px !important; }
+  .topright .voice-toggle, .topright > a.tool, .topright #searchBtn { display:none !important; }
+  .local-ai-controls { display:flex !important; flex:1 1 auto !important; min-width:0 !important;
+    align-items:center !important; gap:5px !important; }
+  .local-ai-controls select { flex:1 1 0 !important; width:1px !important; min-width:0 !important;
+    max-width:none !important; height:37px !important; font-size:10px !important; }
+  .local-ai-controls #lunaLoadModel { flex:0 0 auto !important; height:37px !important;
+    padding:0 8px !important; font-size:10px !important; }
+  .topright #newChat { flex:0 0 auto !important; height:37px !important; padding:0 10px !important; }
+  .stage { flex:1 1 auto !important; width:100% !important; min-width:0 !important; min-height:0 !important; }
+  .home { width:100% !important; padding:22px 12px !important; }
+  .homeinner { width:100% !important; min-width:0 !important; }
+  .shortcuts { grid-template-columns:1fr !important; }
+  .conversation { width:100% !important; padding:16px 11px !important; }
+  .composer textarea { font-size:16px !important; }
+}
 </style></head>
 <body><div class="shell" id="shell">
 <aside class="sidebar"><div class="brand"><div class="mark">✦</div><div class="brandname">LUNA<span>.</span></div></div>
