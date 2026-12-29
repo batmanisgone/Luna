@@ -11,23 +11,46 @@ let engine=null,loadedModel=null,loading=false,progressText="AI not loaded",list
 function status(s){progressText=s;const el=document.getElementById("lunaModelStatus");if(el)el.textContent=s;listeners.forEach(fn=>{try{fn(s)}catch(e){}})}
 async function load(){
  if(loading)return;
- if(!navigator.gpu){status("WebGPU unavailable");throw new Error("This browser or device does not support WebGPU. Try a current Chrome or Edge browser on a compatible device.")}
- const select=document.getElementById("lunaModelSelect"),button=document.getElementById("lunaLoadModel"),id=select?.value||"Qwen3-4B-q4f16_1-MLC";
+ if(!window.isSecureContext)throw new Error("LUNA needs a secure HTTPS page to use WebGPU. Open the GitHub Pages HTTPS address, not a local or embedded preview.");
+ if(!navigator.gpu){status("WebGPU not supported in this browser");throw new Error("This browser does not expose WebGPU. LUNA's on-device model cannot run here. Use a current WebGPU-capable desktop Chrome/Edge browser, or a supported Android Chrome device. This is a browser/device limitation, not a model download issue.");}
+ const select=document.getElementById("lunaModelSelect"),button=document.getElementById("lunaLoadModel"),id=select?.value||"Qwen3-0.6B-q4f16_1-MLC";
  loading=true;if(button)button.disabled=true;
  try{
   if(engine&&loadedModel!==id){
-   status("Unloading previous model…");
-   if(typeof engine.unload!=="function")throw new Error("This runtime cannot switch models without a page reload. Reload LUNA, choose the new model, then load it.");
-   await engine.unload();engine=null;loadedModel=null;
+   status("Releasing previous model…");
+   if(typeof engine.unload==="function")await engine.unload();
+   else throw new Error("The current WebLLM runtime cannot switch models in-place. Refresh LUNA, select the new model, and load again.");
+   engine=null;loadedModel=null;
   }
   if(engine&&loadedModel===id){status("Local AI ready · "+(MODELS[id]||id));return}
-  status("Checking WebGPU…");const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw new Error("No compatible GPU adapter was found. Try the smaller 0.5B model or another WebGPU-capable device.");
-  status("Loading WebLLM runtime…");const mod=await import("https://esm.run/@mlc-ai/web-llm");const create=mod.CreateMLCEngine||mod.default?.CreateMLCEngine;if(!create)throw new Error("The WebLLM runtime did not load correctly.");
-  status("Downloading "+(MODELS[id]||id)+"…");
-  engine=await create(id,{initProgressCallback:p=>{const t=p?.text||(p?.progress!=null?("Loading "+Math.round(p.progress*100)+"%"):"Loading model…");status(String(t).slice(0,100));}});
-  loadedModel=id;status("Local AI ready · "+(MODELS[id]||id));
- }catch(e){engine=null;status("Model not loaded");throw e}
- finally{loading=false;if(button)button.disabled=false}
+  status("Checking GPU compatibility…");
+  let adapter=null;
+  try{adapter=await navigator.gpu.requestAdapter({powerPreference:"high-performance"});}catch(_){}
+  if(!adapter)adapter=await navigator.gpu.requestAdapter();
+  if(!adapter)throw new Error("WebGPU is present, but the browser could not obtain a compatible GPU adapter. Close GPU-heavy tabs and try again.");
+  status("Connecting to WebLLM…");
+  let mod,importError;
+  for(const url of ["https://esm.run/@mlc-ai/web-llm","https://esm.sh/@mlc-ai/web-llm"]){
+   try{mod=await import(url);if(mod&&(mod.CreateMLCEngine||mod.default?.CreateMLCEngine))break;mod=null;}
+   catch(e){importError=e;mod=null;}
+  }
+  const create=mod?.CreateMLCEngine||mod?.default?.CreateMLCEngine;
+  if(!create)throw new Error("Could not load the WebLLM runtime from either CDN. Check your connection, disable content blockers for this site, and retry. "+(importError?.message||""));
+  const available=mod.prebuiltAppConfig?.model_list;
+  if(Array.isArray(available)&&!available.some(x=>x.model_id===id)){
+   throw new Error("The selected model is not in this WebLLM runtime's built-in catalogue: "+id+". Choose one of the listed supported models.");
+  }
+  status("Preparing "+(MODELS[id]||id)+"…");
+  const created=await create(id,{initProgressCallback:p=>{
+   const t=p?.text||(p?.progress!=null?("Downloading/loading "+Math.round(p.progress*100)+"%"):"Downloading model files…");
+   status(String(t).slice(0,115));
+  }});
+  if(!created?.chat?.completions?.create)throw new Error("WebLLM loaded, but did not return a working chat engine.");
+  engine=created;loadedModel=id;status("Local AI ready · "+(MODELS[id]||id));
+ }catch(e){
+  engine=null;loadedModel=null;status("Load failed · "+String(e?.message||e).slice(0,90));
+  throw new Error("LUNA model load failed: "+(e?.message||String(e)));
+ }finally{loading=false;if(button)button.disabled=false}
 }
 async function performChat({messages,knowledge,signal,onToken}){
  if(signal?.aborted)throw new DOMException("Request cancelled","AbortError");
